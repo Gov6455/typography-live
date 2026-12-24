@@ -47,18 +47,18 @@
 <script src="https://cdn.counter.dev/script.js" data-id="913bf2f9-acd6-4244-a6f5-6e9b8bc07681" data-utcoffset="6"></script>
 </head>
 <body>
-  <section class="creator" aria-label="Apna love portrait banao">
-    <p class="creator-title">Apni photo aur naam se banao</p>
+  <section class="creator" aria-label="Create your love portrait">
+    <p class="creator-title">Create your love portrait</p>
     <div class="creator-fields">
-      <label class="pick-photo">Photo chuno
-        <input id="photoInput" type="file" accept="image/*" aria-label="Apni photo upload karo">
+      <label class="pick-photo">Upload Photo
+        <input id="photoInput" type="file" accept="image/*" aria-label="Upload your photo">
       </label>
-      <label class="sr-only" for="nameInput">Naam</label>
-      <input id="nameInput" type="text" maxlength="24" placeholder="Naam likho" autocomplete="off">
-      <button id="createBtn" type="button">Banao</button>
+      <label class="sr-only" for="nameInput">Name</label>
+      <input id="nameInput" type="text" maxlength="24" placeholder="Name" autocomplete="off">
+      <button id="createBtn" type="button">Create</button>
     </div>
-    <p id="creatorStatus" role="status" aria-live="polite">Photo aur naam choose karke Banao dabao</p>
-    <p class="privacy-note">Photo isi browser mein process hoti hai; upload nahi hoti.</p>
+    <p id="creatorStatus" role="status" aria-live="polite">Upload a photo and enter a name, then select Create.</p>
+    <p class="privacy-note">Your photo is processed in this browser and is never uploaded.</p>
   </section>
   <div class="bar">
     <button id="soundBtn" type="button">Music: ON</button>
@@ -532,18 +532,18 @@ photoInput.addEventListener("change", () => {
   selectedPhoto = file || null;
   if (file && !file.type.startsWith("image/")) {
     selectedPhoto = null;
-    creatorStatus.textContent = "Image file chuno (JPG, PNG, WEBP)";
+    creatorStatus.textContent = "Choose an image file (JPG, PNG, or WEBP).";
     return;
   }
-  creatorStatus.textContent = file ? `${file.name} chuni gayi — naam likhkar Banao dabao` : "Photo aur naam choose karke Banao dabao";
+  creatorStatus.textContent = file ? `${file.name} selected — enter a name and select Create.` : "Upload a photo and enter a name, then select Create.";
 });
 createBtn.addEventListener("click", () => {
   const name = nameInput.value.trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 24);
-  if (!selectedPhoto) { creatorStatus.textContent = "Pehle apni photo chuno"; photoInput.focus(); return; }
-  if (!name) { creatorStatus.textContent = "Pehle naam likho"; nameInput.focus(); return; }
-  if (selectedPhoto.size > 12 * 1024 * 1024) { creatorStatus.textContent = "Photo 12 MB se chhoti chuno"; return; }
+  if (!selectedPhoto) { creatorStatus.textContent = "Upload a photo first."; photoInput.focus(); return; }
+  if (!name) { creatorStatus.textContent = "Enter a name first."; nameInput.focus(); return; }
+  if (selectedPhoto.size > 12 * 1024 * 1024) { creatorStatus.textContent = "Choose a photo smaller than 12 MB."; return; }
   createBtn.disabled = true;
-  creatorStatus.textContent = "Tumhara love portrait ban raha hai…";
+  creatorStatus.textContent = "Creating your love portrait…";
   const objectUrl = URL.createObjectURL(selectedPhoto);
   loadPhoto(objectUrl).then(img => {
     const portrait = buildMosaic(img, null, name);
@@ -555,9 +555,9 @@ createBtn.addEventListener("click", () => {
     collage = buildCollage();
     detectFace(img, portrait);
     restart();
-    creatorStatus.textContent = `${name} ke liye portrait tayyar hai`;
+    creatorStatus.textContent = `${name} ’s portrait is ready.`;
   }).catch(() => {
-    creatorStatus.textContent = "Photo load nahi hui — doosri photo try karo";
+    creatorStatus.textContent = "Could not load that photo. Please try another one.";
   }).finally(() => {
     URL.revokeObjectURL(objectUrl);
     createBtn.disabled = false;
@@ -587,7 +587,7 @@ Promise.all([loadPhoto(DEFAULT_PHOTO).catch(() => null), loadPhoto(PHOTO2_URI).c
   }
   if (!customCreated) {
     mosaics = list;
-    if (!list.length) showErr("Photos load nahi hui");
+    if (!list.length) showErr("The sample portraits could not be loaded.");
     restart();
   }
 });
