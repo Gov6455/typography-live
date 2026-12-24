@@ -14,7 +14,22 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; align-items: center; padding: 12px 10px 20px;
   }
+  .creator { width: min(92vw, 480px); margin: 2px auto 10px; text-align: center; }
+  .creator-title { margin: 0 0 8px; color: #e8cf9f; font: italic 17px Georgia, serif; }
+  .creator-fields { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
+  .pick-photo, #nameInput, #createBtn { min-height: 44px; border: 1px solid #6b543a; border-radius: 10px; background: #17110c; color: #f2ead9; padding: 9px 12px; font: inherit; }
+  .pick-photo { position: relative; display: grid; place-items: center; cursor: pointer; }
+  #photoInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  #photoInput:focus-visible, #nameInput:focus-visible, #createBtn:focus-visible, button:focus-visible { outline: 2px solid #e8cf9f; outline-offset: 2px; }
+  #nameInput { min-width: 0; }
+  #nameInput::placeholder { color: #a98f68; }
+  #createBtn { grid-column: 1 / -1; cursor: pointer; background: #332516; }
+  #createBtn:disabled { opacity: .65; cursor: wait; }
+  #creatorStatus { min-height: 1.2em; margin: 7px 0 0; color: #a98f68; font-size: 13px; }
+  .privacy-note { margin: 3px 0 0; color: #88745a; font-size: 12px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .bar { display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; margin-bottom: 10px; }
+  @media (max-width: 360px) { .creator-fields { grid-template-columns: 1fr 1fr; } .creator-title { font-size: 15px; } }
   button {
     background: #241a10; color: #f2ead9; border: 1px solid #6b543a; border-radius: 20px;
     padding: 8px 16px; font-size: 15px; cursor: pointer;
@@ -32,6 +47,19 @@
 <script src="https://cdn.counter.dev/script.js" data-id="913bf2f9-acd6-4244-a6f5-6e9b8bc07681" data-utcoffset="6"></script>
 </head>
 <body>
+  <section class="creator" aria-label="Apna love portrait banao">
+    <p class="creator-title">Apni photo aur naam se banao</p>
+    <div class="creator-fields">
+      <label class="pick-photo">Photo chuno
+        <input id="photoInput" type="file" accept="image/*" aria-label="Apni photo upload karo">
+      </label>
+      <label class="sr-only" for="nameInput">Naam</label>
+      <input id="nameInput" type="text" maxlength="24" placeholder="Naam likho" autocomplete="off">
+      <button id="createBtn" type="button">Banao</button>
+    </div>
+    <p id="creatorStatus" role="status" aria-live="polite">Photo aur naam choose karke Banao dabao</p>
+    <p class="privacy-note">Photo isi browser mein process hoti hai; upload nahi hoti.</p>
+  </section>
   <div class="bar">
     <button id="soundBtn" type="button">Music: ON</button>
     <button id="replayBtn" type="button">Replay</button>
@@ -67,6 +95,7 @@ const ctx = canvas.getContext("2d");
 const audio = document.getElementById("bgm");
 
 let mosaics = [], collage = null, opening = null;
+let currentName = "Bhurkku", customCreated = false;
 let shieldOn = false, hiddenSince = 0;
 let startTs = performance.now();
 
@@ -87,7 +116,7 @@ function rrect(c, x, y, w, h, r) {
 const pick = arr => arr[(Math.random() * arr.length) | 0];
 
 /* ---------------- words ---------------- */
-const MOSAIC_WORDS = ["I love you Bhurkku","I love you Bhurkku","I love you Bhurkku",
+const MOSAIC_WORDS = [
   "Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo","Kocham cię","Miluji tě",
   "Ľúbim ťa","Es tevi mīlu","Aš tave myliu","Ek is lief vir jou","Te iubesc","Szeretlek","T'estim",
   "Volim te","Milujem ťa","Seni seviyorum","Rakastan sinua","Jag älskar dig","Jeg elsker dig",
@@ -104,8 +133,9 @@ const MOSAIC_WORDS = ["I love you Bhurkku","I love you Bhurkku","I love you Bhur
   "ฉันรักคุณ","ข້ອຍຮັກເຈົ້າ","ខ្ញុំស្រលាញ់អ្នក","မင်းကိုချစ်တယ်",
   "Tiako ianao","Aloha wau ia oe","Aroha ahau ki a koe","Ou te alofa ia te oe",
   "사랑해요","我爱你","愛してる"];
-const MARQUEE = [...new Set(MOSAIC_WORDS)].join("   •   ");
-const COLLAGE_WORDS = ["I love you Bhurkku","Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo",
+function lovePhrase(name = currentName) { return `I love you ${name}`; }
+function mosaicWords(name = currentName) { return [...MOSAIC_WORDS, lovePhrase(name), lovePhrase(name)]; }
+const COLLAGE_WORDS = ["I love you","Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo",
   "Kocham cię","Miluji tě","Ľúbim ťa","Es tevi mīlu","Aš tave myliu","Ek is lief vir jou","Te iubesc",
   "Szeretlek","T'estim","Volim te","Milujem ťa","Σ' αγαπώ","Я тебя люблю","Обичам те",
   "Ես քեզ սիրում եմ","მე შენ მიყვარხარ","أحبك","دوستت دارم","אני אוהב אותך","तुमसे प्यार है",
@@ -121,7 +151,7 @@ for (let v = 0; v < 256; v++) {
 }
 
 /* ---------------- mosaic: photo -> "I love you Bhurkku" text portrait ---------------- */
-function buildMosaic(img, opts) {
+function buildMosaic(img, opts, name = currentName) {
   const iw = img.naturalWidth, ih = img.naturalHeight;
   const TA = FW / TOP;
   let cropW, cropH, cx, cy;
@@ -159,10 +189,11 @@ function buildMosaic(img, opts) {
   octx.font = "700 13px " + SERIF;
   octx.textBaseline = "top"; octx.textAlign = "left";
   const ROW_H = 10, SX = SW / FW, SY = SH / TOP;
+  const words = mosaicWords(name);
   for (let y = 2; y < TOP - 8; y += ROW_H) {
     let x = -((Math.random() * 30) | 0);
     while (x < FW) {
-      const w = pick(MOSAIC_WORDS);
+      const w = pick(words);
       const ww = octx.measureText(w).width;
       let L = 255;
       const x0 = clamp(Math.round(x * SX), 0, SW - 1), x1 = clamp(Math.round((x + ww) * SX), 0, SW - 1);
@@ -240,11 +271,11 @@ function buildCollage() {
   }
   g.globalAlpha = 1;
   g.font = "700 170px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle";
-  const ctw = g.measureText("I love you Bhurkku").width; if (ctw > 1900) g.font = "700 " + Math.floor(170 * 1900 / ctw) + "px " + SERIF;
+  const ctw = g.measureText(lovePhrase()).width; if (ctw > 1900) g.font = "700 " + Math.floor(170 * 1900 / ctw) + "px " + SERIF;
   g.shadowColor = "rgba(255,200,120,0.9)"; g.shadowBlur = 60;
   g.fillStyle = "#ffecdc";
-  g.fillText("I love you Bhurkku", CW/2, CH/2);
-  g.shadowBlur = 18; g.fillText("I love you Bhurkku", CW/2, CH/2);
+  g.fillText(lovePhrase(), CW/2, CH/2);
+  g.shadowBlur = 18; g.fillText(lovePhrase(), CW/2, CH/2);
   g.shadowBlur = 0;
   return c;
 }
@@ -261,11 +292,11 @@ function buildOpening() {
   g.fillText("before 2026 ends,", FW/2, 105);
   g.fillText("he sent me this", FW/2, 172);
   g.font = "700 122px " + SERIF; g.textBaseline = "middle";
-  const otw = g.measureText("I love you Bhurkku").width; if (otw > 980) g.font = "700 " + Math.floor(122 * 980 / otw) + "px " + SERIF;
+  const otw = g.measureText(lovePhrase()).width; if (otw > 980) g.font = "700 " + Math.floor(122 * 980 / otw) + "px " + SERIF;
   g.shadowColor = "rgba(255,205,130,0.95)"; g.shadowBlur = 46;
   g.fillStyle = "#ffeec8";
-  g.fillText("I love you Bhurkku", FW/2, 540);
-  g.shadowBlur = 16; g.fillText("I love you Bhurkku", FW/2, 540);
+  g.fillText(lovePhrase(), FW/2, 540);
+  g.shadowBlur = 16; g.fillText(lovePhrase(), FW/2, 540);
   g.shadowBlur = 0;
   return c;
 }
@@ -334,7 +365,7 @@ function pill(cx, cy, txt) {
 
 /* ---------------- bottom: code typing (live) ---------------- */
 const LINES = [
-  ["type('I love you Bhurkku')", 0.3, 1.4, 87],
+  ["", 0.3, 1.4, 87],
   ["const words = inEveryLanguage(60)", 1.4, 3.4, 1823],
   ["camera.pullOut({ slowly: true })", 3.4, 5.4, 8658],
   ["words.turnInto(herPhoto)", 5.4, 7.2, 14416],
@@ -351,6 +382,7 @@ function counterAt(t) {
   return prev;
 }
 function drawBottom(t) {
+  LINES[0][0] = `type('${lovePhrase()}')`;
   const y0 = TOP;
   ctx.fillStyle = "#050302"; ctx.fillRect(0, y0, FW, FH - TOP);
   ctx.textBaseline = "top";
@@ -358,7 +390,7 @@ function drawBottom(t) {
   ctx.font = "italic 400 36px " + SERIF;
   ctx.fillStyle = "#f3e9d2"; ctx.textAlign = "center";
   ctx.shadowColor = "rgba(255,205,130,0.35)"; ctx.shadowBlur = 10;
-  ctx.fillText('he wrote "I love you Bhurkku" in 60 languages', FW/2, y0 + 46);
+  ctx.fillText(`he wrote "${lovePhrase()}" in 60 languages`, FW/2, y0 + 46);
   ctx.shadowBlur = 0;
   // window
   const wx0 = 28, wy0 = y0 + 148, wx1 = 1052, wy1 = y0 + 592;
@@ -367,7 +399,7 @@ function drawBottom(t) {
   ctx.strokeStyle = "#4e3b28"; ctx.lineWidth = 2; ctx.stroke();
   ctx.font = "25px " + MONO; ctx.fillStyle = "#9e8c78"; ctx.textAlign = "left";
   ctx.fillText("for-her.ts", wx0 + 30, wy0 + 22);
-  const ctext = counterAt(t).toLocaleString("en-US") + ' "I love you Bhurkku"s';
+  const ctext = counterAt(t).toLocaleString("en-US") + ` "${lovePhrase()}"s`;
   ctx.textAlign = "right";
   ctx.fillText(ctext, wx1 - 30, wy0 + 22);
   ctx.textAlign = "left";
@@ -401,13 +433,14 @@ function drawBottom(t) {
   ctx.fillText("iloveishq", FW/2, y0 + 622);
   // sabse niche: saari languages mein "I love you Bhurkku" — chalta hua ribbon
   ctx.font = "italic 26px " + SERIF;
-  const mw = ctx.measureText(MARQUEE).width;
+  const marquee = [...new Set(mosaicWords())].join("   •   ");
+  const mw = ctx.measureText(marquee).width;
   const my = FH - 52;
   ctx.fillStyle = "rgba(64,48,30,0.9)"; ctx.fillRect(0, my - 14, FW, 2);
   ctx.fillStyle = "#e8cf9f"; ctx.textAlign = "left"; ctx.textBaseline = "top";
   const off = (t * 110) % mw;
-  ctx.fillText(MARQUEE, -off, my);
-  if (mw - off < FW) ctx.fillText(MARQUEE, mw - off, my);
+  ctx.fillText(marquee, -off, my);
+  if (mw - off < FW) ctx.fillText(marquee, mw - off, my);
 }
 
 /* ---------------- frame ---------------- */
@@ -488,6 +521,49 @@ if (document.addEventListener) document.addEventListener("visibilitychange", () 
 window.addEventListener("blur", () => setShield(true));
 window.addEventListener("focus", () => setShield(false));
 
+/* ---------------- user photo + name creator ---------------- */
+const photoInput = document.getElementById("photoInput");
+const nameInput = document.getElementById("nameInput");
+const createBtn = document.getElementById("createBtn");
+const creatorStatus = document.getElementById("creatorStatus");
+let selectedPhoto = null;
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files && photoInput.files[0];
+  selectedPhoto = file || null;
+  if (file && !file.type.startsWith("image/")) {
+    selectedPhoto = null;
+    creatorStatus.textContent = "Image file chuno (JPG, PNG, WEBP)";
+    return;
+  }
+  creatorStatus.textContent = file ? `${file.name} chuni gayi — naam likhkar Banao dabao` : "Photo aur naam choose karke Banao dabao";
+});
+createBtn.addEventListener("click", () => {
+  const name = nameInput.value.trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 24);
+  if (!selectedPhoto) { creatorStatus.textContent = "Pehle apni photo chuno"; photoInput.focus(); return; }
+  if (!name) { creatorStatus.textContent = "Pehle naam likho"; nameInput.focus(); return; }
+  if (selectedPhoto.size > 12 * 1024 * 1024) { creatorStatus.textContent = "Photo 12 MB se chhoti chuno"; return; }
+  createBtn.disabled = true;
+  creatorStatus.textContent = "Tumhara love portrait ban raha hai…";
+  const objectUrl = URL.createObjectURL(selectedPhoto);
+  loadPhoto(objectUrl).then(img => {
+    const portrait = buildMosaic(img, null, name);
+    currentName = name;
+    document.title = `I Love You ${name} — Typography Portrait`;
+    mosaics = [portrait];
+    customCreated = true;
+    opening = buildOpening();
+    collage = buildCollage();
+    detectFace(img, portrait);
+    restart();
+    creatorStatus.textContent = `${name} ke liye portrait tayyar hai`;
+  }).catch(() => {
+    creatorStatus.textContent = "Photo load nahi hui — doosri photo try karo";
+  }).finally(() => {
+    URL.revokeObjectURL(objectUrl);
+    createBtn.disabled = false;
+  });
+});
+
 /* ---------------- init ---------------- */
 collage = buildCollage();
 opening = buildOpening();
@@ -509,9 +585,11 @@ Promise.all([loadPhoto(DEFAULT_PHOTO).catch(() => null), loadPhoto(PHOTO2_URI).c
       detectFace(im2, m2);
     } catch (e) { /* pehli photo chalegi */ }
   }
-  mosaics = list;
-  if (!list.length) showErr("Photos load nahi hui");
-  restart();
+  if (!customCreated) {
+    mosaics = list;
+    if (!list.length) showErr("Photos load nahi hui");
+    restart();
+  }
 });
 // Music default ON: load par hi chalane ki koshish.
 // Browser pehli baar bina tap ke roke to pehle tap/click par khud shuru ho jayega.
