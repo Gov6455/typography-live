@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>I Love You — Typography Portrait (Live)</title>
+<title>I Love You Jiya — Typography Portrait (Live)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -44,7 +44,7 @@
 window.addEventListener("error", function(e){ var d=document.getElementById("err"); if(d){ d.style.display="block"; d.textContent = "Error: " + (e.message || e.error || "unknown"); } });
 function showErr(msg){ var d=document.getElementById("err"); if(d){ d.style.display="block"; d.textContent = "Error: " + msg; } }
 /* ============================================================
-   "I love you" Typography Portrait — LIVE version
+   "I love you Jiya" Typography Portrait — LIVE version
    Photo ko live text-mosaic mein badalta hai aur reference
    reel wala animation poore song ke saath loop browser mein hi chalata hai.
    Default photo + music is file mein embedded hain;
@@ -84,7 +84,7 @@ function rrect(c, x, y, w, h, r) {
 const pick = arr => arr[(Math.random() * arr.length) | 0];
 
 /* ---------------- words ---------------- */
-const MOSAIC_WORDS = ["I love you","I love you","I love you",
+const MOSAIC_WORDS = ["I love you Jiya","I love you Jiya","I love you Jiya",
   "Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo","Kocham cię","Miluji tě",
   "Ľúbim ťa","Es tevi mīlu","Aš tave myliu","Ek is lief vir jou","Te iubesc","Szeretlek","T'estim",
   "Volim te","Milujem ťa","Seni seviyorum","Rakastan sinua","Jag älskar dig","Jeg elsker dig",
@@ -102,7 +102,7 @@ const MOSAIC_WORDS = ["I love you","I love you","I love you",
   "Tiako ianao","Aloha wau ia oe","Aroha ahau ki a koe","Ou te alofa ia te oe",
   "사랑해요","我爱你","愛してる"];
 const MARQUEE = [...new Set(MOSAIC_WORDS)].join("   •   ");
-const COLLAGE_WORDS = ["I love you","Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo",
+const COLLAGE_WORDS = ["I love you Jiya","Te dua","Je t'aime","Ich liebe dich","Te amo","Ti amo","Eu te amo",
   "Kocham cię","Miluji tě","Ľúbim ťa","Es tevi mīlu","Aš tave myliu","Ek is lief vir jou","Te iubesc",
   "Szeretlek","T'estim","Volim te","Milujem ťa","Σ' αγαπώ","Я тебя люблю","Обичам те",
   "Ես քեզ սիրում եմ","მე შენ მიყვარხარ","أحبك","دوستت دارم","אני אוהב אותך","तुमसे प्यार है",
@@ -117,7 +117,7 @@ for (let v = 0; v < 256; v++) {
   else             LUT[v] = Math.min(255, 79 + (v - 100) * 1.65) | 0;
 }
 
-/* ---------------- mosaic: photo -> "I love you" text portrait ---------------- */
+/* ---------------- mosaic: photo -> "I love you Jiya" text portrait ---------------- */
 function buildMosaic(img, opts) {
   const iw = img.naturalWidth, ih = img.naturalHeight;
   const TA = FW / TOP;
@@ -151,7 +151,7 @@ function buildMosaic(img, opts) {
   const out = mkCanvas(FW, TOP), octx = out.getContext("2d");
   octx.fillStyle = "#080503"; octx.fillRect(0, 0, FW, TOP);
 
-  // text pass — photo har language ke "I love you" se banti hai (English bhi shamil).
+  // text pass — photo har language ke "I love you Jiya" se banti hai (English bhi shamil).
   // Har word apni natural width ke saath flow hota hai, colour us jagah ke brightness se.
   octx.font = "700 13px " + SERIF;
   octx.textBaseline = "top"; octx.textAlign = "left";
@@ -237,10 +237,11 @@ function buildCollage() {
   }
   g.globalAlpha = 1;
   g.font = "700 170px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle";
+  const ctw = g.measureText("I love you Jiya").width; if (ctw > 1900) g.font = "700 " + Math.floor(170 * 1900 / ctw) + "px " + SERIF;
   g.shadowColor = "rgba(255,200,120,0.9)"; g.shadowBlur = 60;
   g.fillStyle = "#ffecdc";
-  g.fillText("I love you", CW/2, CH/2);
-  g.shadowBlur = 18; g.fillText("I love you", CW/2, CH/2);
+  g.fillText("I love you Jiya", CW/2, CH/2);
+  g.shadowBlur = 18; g.fillText("I love you Jiya", CW/2, CH/2);
   g.shadowBlur = 0;
   return c;
 }
@@ -257,10 +258,11 @@ function buildOpening() {
   g.fillText("before 2026 ends,", FW/2, 105);
   g.fillText("he sent me this", FW/2, 172);
   g.font = "700 122px " + SERIF; g.textBaseline = "middle";
+  const otw = g.measureText("I love you Jiya").width; if (otw > 980) g.font = "700 " + Math.floor(122 * 980 / otw) + "px " + SERIF;
   g.shadowColor = "rgba(255,205,130,0.95)"; g.shadowBlur = 46;
   g.fillStyle = "#ffeec8";
-  g.fillText("I love you", FW/2, 540);
-  g.shadowBlur = 16; g.fillText("I love you", FW/2, 540);
+  g.fillText("I love you Jiya", FW/2, 540);
+  g.shadowBlur = 16; g.fillText("I love you Jiya", FW/2, 540);
   g.shadowBlur = 0;
   return c;
 }
@@ -329,7 +331,7 @@ function pill(cx, cy, txt) {
 
 /* ---------------- bottom: code typing (live) ---------------- */
 const LINES = [
-  ["type('I love you')", 0.3, 1.4, 87],
+  ["type('I love you Jiya')", 0.3, 1.4, 87],
   ["const words = inEveryLanguage(60)", 1.4, 3.4, 1823],
   ["camera.pullOut({ slowly: true })", 3.4, 5.4, 8658],
   ["words.turnInto(herPhoto)", 5.4, 7.2, 14416],
@@ -350,10 +352,10 @@ function drawBottom(t) {
   ctx.fillStyle = "#050302"; ctx.fillRect(0, y0, FW, FH - TOP);
   ctx.textBaseline = "top";
   // caption
-  ctx.font = "italic 400 39px " + SERIF;
+  ctx.font = "italic 400 36px " + SERIF;
   ctx.fillStyle = "#f3e9d2"; ctx.textAlign = "center";
   ctx.shadowColor = "rgba(255,205,130,0.35)"; ctx.shadowBlur = 10;
-  ctx.fillText('he wrote "I love you" in 60 languages', FW/2, y0 + 46);
+  ctx.fillText('he wrote "I love you Jiya" in 60 languages', FW/2, y0 + 46);
   ctx.shadowBlur = 0;
   // window
   const wx0 = 28, wy0 = y0 + 148, wx1 = 1052, wy1 = y0 + 592;
@@ -362,7 +364,7 @@ function drawBottom(t) {
   ctx.strokeStyle = "#4e3b28"; ctx.lineWidth = 2; ctx.stroke();
   ctx.font = "25px " + MONO; ctx.fillStyle = "#9e8c78"; ctx.textAlign = "left";
   ctx.fillText("for-her.ts", wx0 + 30, wy0 + 22);
-  const ctext = counterAt(t).toLocaleString("en-US") + ' "I love you"s';
+  const ctext = counterAt(t).toLocaleString("en-US") + ' "I love you Jiya"s';
   ctx.textAlign = "right";
   ctx.fillText(ctext, wx1 - 30, wy0 + 22);
   ctx.textAlign = "left";
@@ -394,7 +396,7 @@ function drawBottom(t) {
   // watermark
   ctx.font = "700 31px " + SANS; ctx.fillStyle = "#f2eee6"; ctx.textAlign = "center";
   ctx.fillText("iloveishq", FW/2, y0 + 622);
-  // sabse niche: saari languages mein "I love you" — chalta hua ribbon
+  // sabse niche: saari languages mein "I love you Jiya" — chalta hua ribbon
   ctx.font = "italic 26px " + SERIF;
   const mw = ctx.measureText(MARQUEE).width;
   const my = FH - 52;
