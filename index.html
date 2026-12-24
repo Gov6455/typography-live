@@ -27,6 +27,7 @@
     box-shadow: 0 10px 40px rgba(0,0,0,.65); background: #000;
   }
   .hint { font-size: 14px; color: #a98f68; margin-top: 10px; text-align: center; }
+  @media print { body { background: #000 !important; } * { visibility: hidden !important; } }
 </style>
 <script src="https://cdn.counter.dev/script.js" data-id="913bf2f9-acd6-4244-a6f5-6e9b8bc07681" data-utcoffset="6"></script>
 </head>
@@ -66,6 +67,7 @@ const ctx = canvas.getContext("2d");
 const audio = document.getElementById("bgm");
 
 let mosaics = [], collage = null, opening = null;
+let wmCanvas = null, wmTw = 300, shieldOn = false, hiddenSince = 0;
 let startTs = performance.now();
 
 /* ---------------- helpers ---------------- */
@@ -244,6 +246,20 @@ function buildCollage() {
   g.fillText("I love you Bhurkku", CW/2, CH/2);
   g.shadowBlur = 18; g.fillText("I love you Bhurkku", CW/2, CH/2);
   g.shadowBlur = 0;
+  return c;
+}
+
+/* ---------------- watermark (recording par bhi dikhegi) ---------------- */
+function buildWatermark() {
+  const c = mkCanvas(FW + 360, FH + 360), g = c.getContext("2d");
+  const txt = "iloveishq  \u2022  I love you Bhurkku  \u2022  ";
+  g.font = "700 34px " + SANS;
+  wmTw = g.measureText(txt).width || 300;
+  g.fillStyle = "#ffffff"; g.textBaseline = "middle"; g.textAlign = "left";
+  g.save();
+  g.translate(c.width / 2, c.height / 2); g.rotate(-0.32);
+  for (let y = -1400; y < 1400; y += 210) for (let x = -1600; x < 1600; x += wmTw) g.fillText(txt, x, y);
+  g.restore();
   return c;
 }
 
@@ -440,10 +456,18 @@ function drawFrame(t, m) {
   }
   drawBottom(t);
   if (t > 15.0) { ctx.fillStyle = "rgba(0,0,0," + clamp((t - 15.0) / 0.37, 0, 1).toFixed(2) + ")"; ctx.fillRect(0, 0, FW, FH); }
+  if (wmCanvas) {
+    const off = Math.sin(performance.now() / 1000 * 0.35) * 60;
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.drawImage(wmCanvas, -180 + off, -180 + off * 0.3);
+    ctx.restore();
+  }
 }
 function loop(now) {
   try {
-    if (collage && opening) {
+    if (shieldOn) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, FW, FH); }
+    else if (collage && opening) {
       if (mosaics.length) {
         const total = PERIOD * mosaics.length;
         const gt = ((now - startTs) / 1000) % total;
@@ -475,9 +499,20 @@ soundBtn.addEventListener("click", () => {
   else { audio.pause(); setMusicUI(false); }
 });
 
+function setShield(on) {
+  if (on === shieldOn) return;
+  shieldOn = on;
+  if (on) hiddenSince = performance.now();
+  else startTs += performance.now() - hiddenSince;
+}
+if (document.addEventListener) document.addEventListener("visibilitychange", () => setShield(document.hidden));
+window.addEventListener("blur", () => setShield(true));
+window.addEventListener("focus", () => setShield(false));
+
 /* ---------------- init ---------------- */
 collage = buildCollage();
 opening = buildOpening();
+wmCanvas = buildWatermark();
 function loadPhoto(src) {
   return new Promise((resolve, reject) => {
     const im = new Image();
